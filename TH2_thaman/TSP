@@ -1,0 +1,131 @@
+#include <stdio.h>
+#include <malloc.h>
+#include <string.h>
+typedef struct{
+	float DoDai;
+	int Dau, Cuoi;
+}Canh;
+void Swap(Canh *x, Canh *y){
+	Canh tam;
+	tam=*x;
+	*x=*y;
+	*y=tam;
+}
+void BubbleSort(Canh a[], int n){
+	for(int i=0; i<=n-2; i++){
+		for(int j=n-1; j>=i+1; j--){
+			if(a[j].DoDai < a[j-1].DoDai){
+				Swap(&a[j], &a[j-1]);
+			}
+		}
+	}
+}
+void readFile(Canh a[], int *n){
+	int k=0;
+	float tam;
+	FILE *f=fopen("TSP.txt", "r");
+	fscanf(f, "%d", n);
+	for(int i=0; i<*n; i++){
+		for(int j=i; j<*n; j++){
+			if(i==j){
+				for(int t=0; t<=j; t++) fscanf(f, "%f", &tam);
+			}
+			else{
+				fscanf(f, "%f", &a[k].DoDai);
+				a[k].Dau=i;
+				a[k].Cuoi=j;
+				k++;
+			}
+		}
+	}
+	fclose(f);
+}
+void inDS(Canh a[], int m, int laPA){
+	float Tong=0.0;
+	for(int i=0; i<m; i++){
+		printf("%3d %c%c = %5.2f\n", i+1, a[i].Dau+65, a[i].Cuoi+65, a[i].DoDai);
+		if(laPA){
+			Tong += a[i].DoDai;
+		}
+	}
+	if(laPA){
+		printf("Tong do dai cac canh: %5.2f", Tong);
+	}
+}
+int dinhCap3(Canh PA[], int k, Canh moi){
+	int i=0, dem=1;
+	while(i<k && dem<3){
+		if(moi.Dau == PA[i].Dau || moi.Dau == PA[i].Cuoi){
+			dem++;
+		}
+		i++;
+	}
+	if(dem==3) return 1;
+	i=0, dem=1;
+	while(i<k && dem<3){
+		if(moi.Cuoi == PA[i].Dau || moi.Cuoi == PA[i].Cuoi){
+			dem++;
+		}
+		i++;
+	}
+	return dem==3;
+}
+void initForest(int parent[], int n){
+	for(int i=0; i<n; i++){
+		parent[i]=i;
+	}
+}
+int findRoot(int parent[], int u){
+	while(u != parent[u]){
+		u=parent[u];
+	}
+	return u;
+}
+int chuTrinh(int rDau, int rCuoi){
+	return rDau==rCuoi;
+}
+void updateForest(int parent[], int r1, int r2){
+	parent[r2]=r1;
+}
+
+void Greedy(Canh dsCanh[], int n, Canh PA[]){
+	int i, j=0, rDau, rCuoi, parent[n];
+	initForest(parent, n);
+	for(i=0; i<n*(n-1)/2 && j<n-1; i++){
+		rDau=findRoot(parent, dsCanh[i].Dau);
+		rCuoi=findRoot(parent, dsCanh[i].Cuoi);
+		if(!dinhCap3(PA, j, dsCanh[i]) && !chuTrinh(rDau, rCuoi)){
+			PA[j++]=dsCanh[i];
+			updateForest(parent, rDau, rCuoi);
+		}
+	}
+	for(; i<n*(n-1)/2; i++){
+		rDau=findRoot(parent, dsCanh[i].Dau);
+		rCuoi=findRoot(parent, dsCanh[i].Cuoi);
+		if(!dinhCap3(PA, j, dsCanh[i]) && chuTrinh(rDau, rCuoi)){
+			PA[n-1]=dsCanh[i];
+			break;
+		}
+	}
+}
+int main(){
+	int n;
+	Canh dsCanh[200], PA[200];
+	printf("Phuong an TSP dung thuat toan THAM AN\n");
+	readFile(dsCanh, &n);
+	printf("\nDanh sach cac canh cua do thi:\n");
+	inDS(dsCanh, n*(n-1)/2, 0);
+	BubbleSort(dsCanh, n*(n-1)/2);
+    printf("\nDanh sach cac canh cua do thi da sap xep:\n");
+    inDS(dsCanh, n*(n-1)/2, 0);
+    Greedy(dsCanh, n, PA);
+    printf("\nPHUONG AN\n");
+    inDS(PA, n, 1);
+    return 0;
+}
+
+
+
+
+
+
