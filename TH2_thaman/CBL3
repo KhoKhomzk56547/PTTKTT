@@ -84,7 +84,7 @@ void Greedy(DoVat *dsdv, int n, float W){
 
     while(i < n && W > 0){
         dsdv[i].PA = (int)(W / dsdv[i].TL);
-
+        if(dsdv[i].PA>1) dsdv[i].PA=1;
         W = W - dsdv[i].PA * dsdv[i].TL;
 
         i++;
